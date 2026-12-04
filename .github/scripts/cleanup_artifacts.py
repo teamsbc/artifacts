@@ -12,9 +12,9 @@ import tempfile
 
 BUCKETS = ("teamsbc-artifacts", "teamsbc-updates", "teamsbc-extensions")
 OBJECT = re.compile(
-    r"(?P<prefix>.+/(?P<major>[0-9]+)/[^/]+/(?P<type>teamsbc-[^/]+)/)"
+    r"(?P<prefix>.+/[^/]+/(?P<type>teamsbc-[^/]+)/)"
     r"(?P<meta>meta/)?(?P=type)-"
-    r"(?P<version>(?P=major)\.[0-9]{8}\.[0-9]+)"
+    r"(?P<version>[0-9]+\.[0-9]{8}\.[0-9]+)"
     r"(?P<suffix>\.[^/]+)"
 )
 PAYLOADS = {

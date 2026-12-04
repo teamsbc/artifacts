@@ -15,7 +15,7 @@ cleanup = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cleanup)
 
 
-def build_keys(bucket, version, prefix="main/46/aarch64/teamsbc-makalu-virt/"):
+def build_keys(bucket, version, prefix="main/aarch64/teamsbc-makalu-virt/"):
     image_type = prefix.rstrip("/").rsplit("/", 1)[1]
     stem = f"{image_type}-{version}"
     suffixes = {
@@ -41,20 +41,19 @@ class RetentionTests(unittest.TestCase):
                 ]])
                 self.assertEqual(set(deleted), set(builds["46.20261001.0"] + builds["46.20261002.0"]))
 
-    def test_branch_major_architecture_and_image_type_have_independent_retention(self):
+    def test_branch_architecture_and_image_type_have_independent_retention(self):
         prefixes = [
-            "main/46/aarch64/teamsbc-makalu-virt/",
-            "main/46/x86_64/teamsbc-makalu-virt/",
-            "main/46/aarch64/teamsbc-lhotse-virt/",
-            "main/46/aarch64/teamsbc-makalu-rpi5/",
-            "main/45/aarch64/teamsbc-makalu-virt/",
-            "feature/testing/46/aarch64/teamsbc-makalu-virt/",
+            "main/aarch64/teamsbc-makalu-virt/",
+            "main/x86_64/teamsbc-makalu-virt/",
+            "main/aarch64/teamsbc-makalu-rpi4/",
+            "main/aarch64/teamsbc-makalu-rpi5/",
+            "feature/testing/aarch64/teamsbc-makalu-virt/",
+            "main/46/aarch64/teamsbc-makalu-virt/",  # Existing publication directory
         ]
         keys, expected = [], []
         for prefix in prefixes:
-            major = prefix.split("/")[-4]
             for day in range(1, 5):
-                files = build_keys("teamsbc-artifacts", f"{major}.202610{day:02d}.0", prefix)
+                files = build_keys("teamsbc-artifacts", f"46.202610{day:02d}.0", prefix)
                 keys.extend(files)
                 if day == 1:
                     expected.extend(files)
@@ -62,6 +61,16 @@ class RetentionTests(unittest.TestCase):
         self.assertEqual(set(retained), set(prefixes))
         self.assertTrue(all(len(versions) == 3 for versions in retained.values()))
         self.assertEqual(set(deleted), set(expected))
+
+    def test_newest_builds_are_retained_across_fedora_majors(self):
+        prefix = "main/aarch64/teamsbc-makalu-virt/"
+        versions = ["46.20261204.0", "45.20261205.0", "45.20261204.1", "45.20261204.0"]
+        for bucket in cleanup.BUCKETS:
+            with self.subTest(bucket=bucket):
+                keys = [key for version in versions for key in build_keys(bucket, version, prefix)]
+                retained, deleted = cleanup.retention_plan(bucket, reversed(keys))
+                self.assertEqual(retained, {prefix: versions[:3]})
+                self.assertEqual(set(deleted), set(build_keys(bucket, versions[3], prefix)))
 
     def test_revision_is_sorted_numerically_and_not_by_upload_time_or_key_order(self):
         versions = ["46.20261013.9", "46.20261013.10", "46.20261013.2", "46.20261012.99"]
@@ -71,13 +80,13 @@ class RetentionTests(unittest.TestCase):
         self.assertEqual(set(deleted), set(build_keys("teamsbc-updates", versions[3])))
 
     def test_unknown_files_indexes_and_legacy_layouts_are_preserved(self):
-        prefix = "main/46/aarch64/teamsbc-makalu-virt/"
+        prefix = "main/aarch64/teamsbc-makalu-virt/"
         unrelated = [
             "index.html", f"{prefix}index.html", f"{prefix}SHA256SUMS",
             f"{prefix}SHA256SUMS.sig", f"{prefix}SHA256SUMS.asc", f"{prefix}SHA256SUMS.gpg",
             f"{prefix}meta/index.html", f"{prefix}meta/SHA256SUMS",
             f"{prefix}teamsbc-other-46.20261001.0.raw.xz",
-            f"{prefix}teamsbc-makalu-virt-45.20261001.0.raw.xz",
+            f"{prefix}teamsbc-makalu-virt-46.20261001.raw.xz",
             f"{prefix}teamsbc-makalu-virt-46.20261001.0.notes.txt",
             f"{prefix}teamsbc-makalu-virt-46.20261001.0.json",
             f"{prefix}nested/teamsbc-makalu-virt-46.20261001.0.raw.xz",

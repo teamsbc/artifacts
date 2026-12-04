@@ -11,21 +11,17 @@ For more information about how to use these artifacts and what they contain you 
 
 ## Downloads
 
-Browse published images by Fedora version, architecture, and image type in the [artifact storage](https://artifacts.teamsbc.net/index.html).
+Browse published images by branch, architecture, and image type in the [artifact storage](https://artifacts.teamsbc.net/index.html).
 
-### TeamSBC 46
+### x86_64
 
-#### x86_64
+- [makalu-virt](https://artifacts.teamsbc.net/main/x86_64/teamsbc-makalu-virt/index.html)
 
-- [makalu-virt](https://artifacts.teamsbc.net/main/46/x86_64/teamsbc-makalu-virt/index.html)
+### aarch64
 
-#### aarch64
-
-- [makalu-virt](https://artifacts.teamsbc.net/main/46/aarch64/teamsbc-makalu-virt/index.html)
-- [makalu-rpi4](https://artifacts.teamsbc.net/main/46/aarch64/teamsbc-makalu-rpi4/index.html)
-- [makalu-rpi5](https://artifacts.teamsbc.net/main/46/aarch64/teamsbc-makalu-rpi5/index.html)
-
-Makalu update payloads and system extensions are published separately in the [updates](https://updates.teamsbc.net/index.html) and [extensions](https://extensions.teamsbc.net/index.html) storage.
+- [makalu-virt](https://artifacts.teamsbc.net/main/aarch64/teamsbc-makalu-virt/index.html)
+- [makalu-rpi4](https://artifacts.teamsbc.net/main/aarch64/teamsbc-makalu-rpi4/index.html)
+- [makalu-rpi5](https://artifacts.teamsbc.net/main/aarch64/teamsbc-makalu-rpi5/index.html)
 
 ## Building
 

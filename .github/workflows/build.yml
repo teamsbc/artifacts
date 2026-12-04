@@ -25,7 +25,7 @@ env:
 
 jobs:
   reserve-version:
-    name: Reserve Compose Version
+    name: Tag
     if: github.ref_type == 'branch'
     runs-on: ubuntu-latest
     permissions:
@@ -65,7 +65,7 @@ jobs:
           echo "run-attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
 
   build-artifacts:
-    name: Build Artifacts
+    name: Build
     needs: reserve-version
     env:
       IMAGE_VERSION: ${{ needs.reserve-version.outputs.image-version }}
@@ -85,9 +85,9 @@ jobs:
       - name: "Setup"
         env:
           RESERVATION_ATTEMPT: ${{ needs.reserve-version.outputs.run-attempt }}
-          ARTIFACTS: /artifacts/${{ github.ref_name }}/${{ env.FEDORA_VERSION }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/
-          UPDATES: /updates/${{ github.ref_name }}/${{ env.FEDORA_VERSION }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/
-          EXTENSIONS: /extensions/${{ github.ref_name }}/${{ env.FEDORA_VERSION }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/
+          ARTIFACTS: /artifacts/${{ github.ref_name }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/
+          UPDATES: /updates/${{ github.ref_name }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/
+          EXTENSIONS: /extensions/${{ github.ref_name }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/
         run: |
           if [[ "$RESERVATION_ATTEMPT" != "$GITHUB_RUN_ATTEMPT" ]]; then
             echo "::error::Re-run all jobs to reserve a new compose version before rebuilding."
@@ -111,13 +111,14 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT }}
           EVENT_NAME: ${{ github.event_name }}
-          METADATA_PREFIX: ${{ github.ref_name }}/${{ env.FEDORA_VERSION }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/meta/
+          METADATA_PREFIX: ${{ github.ref_name }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/meta/
         run: |
           aws s3api list-objects-v2 \
             --bucket teamsbc-artifacts \
             --prefix "$METADATA_PREFIX" \
             --output json > "$RUNNER_TEMP/manifest-objects.json"
-          latest=$(jq -r '.Contents[]? | .Key | select(endswith(".json"))' \
+          latest=$(jq -r --arg stem "${METADATA_PREFIX}teamsbc-${{ matrix.build.type }}-$FEDORA_VERSION." \
+            '.Contents[]? | .Key | select(startswith($stem) and endswith(".json"))' \
             "$RUNNER_TEMP/manifest-objects.json" | sort -V | tail -n 1)
           if [ -z "$latest" ]; then
             echo "No published manifest; building."
@@ -144,11 +145,11 @@ jobs:
             | tee "$RUNNER_TEMP/source-diff.txt"
           echo "::endgroup::"
           {
-            echo '### Source differences'
-            echo "Baseline: \`$latest\`"
+            echo '### Differences'
             echo '```diff'
             cat "$RUNNER_TEMP/source-diff.txt"
             echo '```'
+            echo "Compared against \`$latest\`"
           } >> "$GITHUB_STEP_SUMMARY"
           # Ignore pipeline UUIDs and IMAGE_VERSION; compare only fetched inputs.
           sources_checksum() {
@@ -251,7 +252,7 @@ jobs:
           bash .github/scripts/upload.sh /extensions "s3://teamsbc-extensions/"
 
   cleanup:
-    name: Cleanup Artifacts
+    name: Cleanup
     needs: build-artifacts
     runs-on: ubuntu-latest
     steps:
@@ -267,7 +268,7 @@ jobs:
         run: python3 .github/scripts/cleanup_artifacts.py --keep 3 --apply
 
   generate-index:
-    name: Generate Indexes
+    name: Indexes
     needs: cleanup
     runs-on: ubuntu-latest
     strategy:
