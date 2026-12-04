@@ -12,8 +12,8 @@ on:
   schedule:
     - cron: '20 4 * * *'
 
-# Keep uploads, cleanup, and indexing within one serialized pipeline. Cleanup
-# scans all buckets, so the lock must also cover builds from other branches.
+# Serialize tag reservation, uploads, cleanup, and indexing. Cleanup scans all
+# buckets, so the lock must also cover builds from other branches.
 concurrency:
   group: artifacts-publication
   cancel-in-progress: false
@@ -21,14 +21,57 @@ concurrency:
 env:
   AWS_REGION: auto
   AWS_DEFAULT_REGION: auto
+  FEDORA_VERSION: '46'
 
 jobs:
+  reserve-version:
+    name: Reserve Compose Version
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      image-version: ${{ steps.reserve.outputs.image-version }}
+      run-attempt: ${{ steps.reserve.outputs.run-attempt }}
+    steps:
+      - name: "Checkout Code"
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - name: "Reserve tag"
+        id: reserve
+        shell: bash
+        run: |
+          version_prefix="$FEDORA_VERSION.$(date -u +%Y%m%d)"
+          tag_prefix="$GITHUB_REF_NAME-$version_prefix."
+          refs=$(git ls-remote --tags --refs origin "refs/tags/$tag_prefix*")
+          last_serial=$(awk -v prefix="refs/tags/$tag_prefix" '
+            index($2, prefix) == 1 {
+              suffix = substr($2, length(prefix) + 1)
+              if (suffix ~ /^(0|[1-9][0-9]*)$/) print suffix
+            }
+          ' <<< "$refs" | sort -n | tail -n 1)
+
+          serial=$((${last_serial:--1} + 1))
+          image_version="$version_prefix.$serial"
+          tag="$GITHUB_REF_NAME-$image_version"
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            tag -a -m "Compose workflow run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT" \
+            -- "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag:refs/tags/$tag"
+
+          echo "image-version=$image_version" >> "$GITHUB_OUTPUT"
+          echo "run-attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
   build-artifacts:
     name: Build Artifacts
+    needs: reserve-version
+    env:
+      IMAGE_VERSION: ${{ needs.reserve-version.outputs.image-version }}
     strategy:
       fail-fast: false
       matrix:
-        version: [46]
         build:
           - { type: makalu-virt, arch: x86_64 }
           - { type: makalu-virt, arch: aarch64 }
@@ -41,18 +84,21 @@ jobs:
         uses: actions/checkout@v6
       - name: "Setup"
         env:
-          ARTIFACTS: /artifacts/${{ github.ref_name }}/${{ matrix.version }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/
-          UPDATES: /updates/${{ github.ref_name }}/${{ matrix.version }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/
-          EXTENSIONS: /extensions/${{ github.ref_name }}/${{ matrix.version }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/
+          RESERVATION_ATTEMPT: ${{ needs.reserve-version.outputs.run-attempt }}
+          ARTIFACTS: /artifacts/${{ github.ref_name }}/${{ env.FEDORA_VERSION }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/
+          UPDATES: /updates/${{ github.ref_name }}/${{ env.FEDORA_VERSION }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/
+          EXTENSIONS: /extensions/${{ github.ref_name }}/${{ env.FEDORA_VERSION }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/
         run: |
-          IMAGE_VERSION="${{ matrix.version }}.$(date +%Y%m%d).0"
+          if [[ "$RESERVATION_ATTEMPT" != "$GITHUB_RUN_ATTEMPT" ]]; then
+            echo "::error::Re-run all jobs to reserve a new compose version before rebuilding."
+            exit 1
+          fi
           sudo mkdir -p "$ARTIFACTS/meta"
           sudo mkdir -p $UPDATES
           sudo mkdir -p "$EXTENSIONS"
           echo "ARTIFACTS=$ARTIFACTS" >> $GITHUB_ENV
           echo "UPDATES=$UPDATES" >> $GITHUB_ENV
           echo "EXTENSIONS=$EXTENSIONS" >> $GITHUB_ENV
-          echo "IMAGE_VERSION=$IMAGE_VERSION" >> $GITHUB_ENV
       # Workaround: https://github.com/actions/runner-images/issues/14473
       - name: "Fix podman crun resolution"
         run: |
@@ -65,7 +111,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT }}
           EVENT_NAME: ${{ github.event_name }}
-          METADATA_PREFIX: ${{ github.ref_name }}/${{ matrix.version }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/meta/
+          METADATA_PREFIX: ${{ github.ref_name }}/${{ env.FEDORA_VERSION }}/${{ matrix.build.arch }}/teamsbc-${{ matrix.build.type }}/meta/
         run: |
           aws s3api list-objects-v2 \
             --bucket teamsbc-artifacts \
@@ -86,7 +132,7 @@ jobs:
               ghcr.io/osbuild/image-builder:latest \
                 --force-repo-dir=/data/repo \
                 manifest \
-                --distro teamsbc-${{ matrix.version }} \
+                --distro "teamsbc-$FEDORA_VERSION" \
                 --arch ${{ matrix.build.arch }} \
                 ${{ matrix.build.type }}
           } > "$RUNNER_TEMP/current-manifest.json"
@@ -132,7 +178,7 @@ jobs:
             --force-repo-dir=/data/repo \
             build \
             --output-dir /output \
-            --distro teamsbc-${{ matrix.version }} \
+            --distro "teamsbc-$FEDORA_VERSION" \
             --with-manifest \
             ${{ startsWith(matrix.build.type, 'makalu') && '--with-extra "*"' || '' }} \
             ${{ matrix.build.type }}
@@ -150,7 +196,7 @@ jobs:
           shopt -s nullglob
           for file in "$ARTIFACTS"/*.erofs; do
             extension=${file##*/}
-            extension=${extension#teamsbc-${{ matrix.version }}-${{ matrix.build.type }}-}
+            extension=${extension#teamsbc-$FEDORA_VERSION-${{ matrix.build.type }}-}
             extension=${extension%-${{ matrix.build.arch }}.erofs}
             sudo mv "$file" "$EXTENSIONS/teamsbc-${{ matrix.build.type }}-$IMAGE_VERSION.$extension.sysext.erofs"
             echo "moved=true" >> "$GITHUB_OUTPUT"
