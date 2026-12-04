@@ -7,7 +7,7 @@ x86_64_uefi: &x86_64_uefi
   packages:
     uefi:
       - "dracut-config-generic"
-      - "systemd-boot"
+      - "systemd-boot-unsigned-x64"
   bootloader: "systemd"
 
 aarch64_uefi: &aarch64_uefi
@@ -18,7 +18,7 @@ aarch64_uefi: &aarch64_uefi
   packages: &aarch64_uefi_packages
     uefi:
       - "dracut-config-generic"
-      - "systemd-boot"
+      - "systemd-boot-unsigned-aa64"
   bootloader: "systemd"
 
 aarch64_uefi_rpi: &aarch64_uefi_rpi
