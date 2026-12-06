@@ -1,4 +1,7 @@
 ---
+# On both architectures, ukify needs the EFI stub in the image and bootctl
+# needs the bootloader in the build root.
+# https://github.com/teamsbc/distribution/issues/98
 x86_64_uefi: &x86_64_uefi
   arch: "x86_64"
   uefi_vendor: "fedora"
@@ -7,6 +10,7 @@ x86_64_uefi: &x86_64_uefi
   packages:
     uefi:
       - "dracut-config-generic"
+      - "systemd-boot-unsigned-x64"
   build_packages:
     systemd_boot:
       - "systemd-boot-unsigned-x64"
@@ -20,7 +24,8 @@ aarch64_uefi: &aarch64_uefi
   packages: &aarch64_uefi_packages
     uefi:
       - "dracut-config-generic"
-  build_packages:
+      - "systemd-boot-unsigned-aa64"
+  build_packages: &aarch64_uefi_build_packages
     systemd_boot:
       - "systemd-boot-unsigned-aa64"
   bootloader: "systemd"
@@ -28,6 +33,7 @@ aarch64_uefi: &aarch64_uefi
 aarch64_uefi_rpi: &aarch64_uefi_rpi
   <<: *aarch64_uefi
   build_packages:
+    <<: *aarch64_uefi_build_packages
     # other firmware packages are problematic because they use `%{efi_` macros
     # which are expanded at build time and hardcode to /boot/efi. this leads to
     # all sorts of issues [1] so we install them in the buildroot and copy the
