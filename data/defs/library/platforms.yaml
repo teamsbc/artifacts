@@ -1,16 +1,11 @@
 ---
-# On both architectures, ukify needs the EFI stub in the image and bootctl
-# needs the bootloader in the build root.
+# UKI package sets provide the EFI stub. Bootctl needs the bootloader in the build root.
 # https://github.com/teamsbc/distribution/issues/98
 x86_64_uefi: &x86_64_uefi
   arch: "x86_64"
   uefi_vendor: "fedora"
   image_format: "raw"
   qcow2_compat: "1.1"
-  packages:
-    uefi:
-      - "dracut-config-generic"
-      - "systemd-boot-unsigned-x64"
   build_packages:
     systemd_boot:
       - "systemd-boot-unsigned-x64"
@@ -21,10 +16,6 @@ aarch64_uefi: &aarch64_uefi
   uefi_vendor: "fedora"
   image_format: "raw"
   qcow2_compat: "1.1"
-  packages: &aarch64_uefi_packages
-    uefi:
-      - "dracut-config-generic"
-      - "systemd-boot-unsigned-aa64"
   build_packages: &aarch64_uefi_build_packages
     systemd_boot:
       - "systemd-boot-unsigned-aa64"
@@ -48,7 +39,6 @@ aarch64_uefi_rpi: &aarch64_uefi_rpi
 aarch64_uefi_rpi4: &aarch64_uefi_rpi4
   <<: *aarch64_uefi_rpi
   packages:
-    <<: *aarch64_uefi_packages
     uboot:
       - "teamsbc-uboot-rpi4"
   boot_files:
@@ -111,7 +101,6 @@ aarch64_uefi_rpi4: &aarch64_uefi_rpi4
 aarch64_uefi_rpi5: &aarch64_uefi_rpi5
   <<: *aarch64_uefi_rpi
   packages:
-    <<: *aarch64_uefi_packages
     uboot:
       - "teamsbc-uboot-rpi5"
   boot_files:

@@ -27,17 +27,11 @@ makalu: &makalu
   include:
     - "teamsbc-release-makalu"
     - "teamsbc-config-makalu"
-    # TODO, do we really want this here? We should probably go full sysupdate
-    # TODO, or such and not have any "build" dependencies here.
-    - "systemd-ukify"
     # TODO, sd-pull is shipped in systemd-container
     - "systemd-container"
     # TODO, systemd-container doesn't require gnupg2 but sd-pull tries to execute
     # TODO, gpg/gpg2 directly
     - "gnupg2"
-    # TODO, we need `objcopy` since in a UKI layout dracut wants to use it; but
-    # TODO, it doesn't depend on it?
-    - "binutils"
   exclude:
     # TODO, look into the dependency chain that pulls these in
     - "dnf5"
@@ -53,3 +47,25 @@ hardware: &hardware
 wifi: &wifi
   include:
     - "wpa_supplicant"
+
+uki: &uki
+  include:
+    - "teamsbc-release-makalu"
+    - "teamsbc-config-makalu"
+    - "binutils"
+    - "dracut"
+    - "dracut-config-generic"
+    - "systemd-ukify"
+  conditions:
+    "x86_64 EFI stub":
+      when:
+        arch: "x86_64"
+      append:
+        include:
+          - "systemd-boot-unsigned-x64"
+    "aarch64 EFI stub":
+      when:
+        arch: "aarch64"
+      append:
+        include:
+          - "systemd-boot-unsigned-aa64"

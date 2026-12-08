@@ -15,6 +15,11 @@ image_types:
         - !xref "library/packages.yaml#makalu"
         - exclude:
             - "fwupd"
+      uki:
+        - !xref "library/packages.yaml#uki"
+    uki_separate: true
+    uki_install: "type2"
+    uki_copy_modules: true
     extras:
       partitions:
         pt-usr:

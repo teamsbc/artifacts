@@ -14,6 +14,13 @@ image_types:
         - !xref "library/packages.yaml#hardware"
         - !xref "library/packages.yaml#makalu"
         - !xref "library/packages.yaml#wifi"
+      uki:
+        - !xref "library/packages.yaml#uki"
+        - include:
+            - "linux-firmware"
+    uki_separate: true
+    uki_install: "type2"
+    uki_copy_modules: true
     extras:
       partitions:
         pt-usr:
