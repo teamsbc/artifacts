@@ -2,6 +2,7 @@
 core: &core
   include:
     - "@core"
+    - "systemd-bless-boot"
     - "systemd-pam"
     - "systemd-networkd"
     - "systemd-networkd-defaults"
