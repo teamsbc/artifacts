@@ -19,7 +19,7 @@ build:
 manifest:
 	@sudo IMAGE_BUILDER_EXPERIMENTAL=yamlplus,image-id=teamsbc-$(TYPE),image-version=$(IMAGE_VERSION) image-builder \
 		--force-repo-dir=$(REPO) \
-		--force-repo-dir=$(DEFS) \
+		--force-defs-dir=$(DEFS) \
 		manifest \
 		--distro teamsbc-$(VERSION) $(TYPE)
 
