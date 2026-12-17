@@ -2,6 +2,9 @@
 core: &core
   include:
     - "@core"
+    # Device discovery and module loading must survive the switch from the initrd.
+    - "systemd-udev"
+    - "kmod"
     - "systemd-bless-boot"
     - "systemd-pam"
     - "systemd-networkd"
