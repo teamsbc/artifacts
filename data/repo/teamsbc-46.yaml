@@ -33,7 +33,7 @@ x86_64:
       -----END PGP PUBLIC KEY BLOCK-----
     check_gpg: true
   - name: teamsbc-common
-    baseurl: https://packages.teamsbc.net/main/latest/46/x86_64/common
+    baseurl: https://packages.teamsbc.net/main/46/x86_64/common
     gpgkey: |
       -----BEGIN PGP PUBLIC KEY BLOCK-----
 
@@ -66,7 +66,7 @@ x86_64:
       -----END PGP PUBLIC KEY BLOCK-----
     check_gpg: true
   - name: teamsbc-firmware
-    baseurl: https://packages.teamsbc.net/main/latest/46/x86_64/firmware
+    baseurl: https://packages.teamsbc.net/main/46/x86_64/firmware
     gpgkey: |
       -----BEGIN PGP PUBLIC KEY BLOCK-----
 
@@ -133,7 +133,7 @@ aarch64:
       -----END PGP PUBLIC KEY BLOCK-----
     check_gpg: true
   - name: teamsbc-common
-    baseurl: https://packages.teamsbc.net/main/latest/46/aarch64/common
+    baseurl: https://packages.teamsbc.net/main/46/aarch64/common
     gpgkey: |
       -----BEGIN PGP PUBLIC KEY BLOCK-----
 
@@ -166,7 +166,7 @@ aarch64:
       -----END PGP PUBLIC KEY BLOCK-----
     check_gpg: true
   - name: teamsbc-firmware
-    baseurl: https://packages.teamsbc.net/main/latest/46/aarch64/firmware
+    baseurl: https://packages.teamsbc.net/main/46/aarch64/firmware
     gpgkey: |
       -----BEGIN PGP PUBLIC KEY BLOCK-----
 
