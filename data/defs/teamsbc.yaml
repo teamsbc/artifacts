@@ -35,3 +35,4 @@ distros:
           features:
             - "with-silent-lastlog"
             - "with-systemd-homed"
+        no_selinux: true
