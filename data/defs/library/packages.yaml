@@ -16,6 +16,8 @@ core: &core
     - "nftables-services"
   exclude:
     - "NetworkManager"
+    - "audit"
+    - "audit-rules"
     - "sssd*"
     - "dracut-config-rescue"
     - "firewalld"
