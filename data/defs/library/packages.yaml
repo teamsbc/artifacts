@@ -64,6 +64,9 @@ uki: &uki
     - "binutils"
     - "dracut"
     - "dracut-config-generic"
+    # systemd-repart needs mkfs.ext4 to create the root filesystem.
+    - "e2fsprogs"
+    - "systemd-udev"
     - "systemd-ukify"
   conditions:
     "x86_64 EFI stub":
