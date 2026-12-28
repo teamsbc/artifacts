@@ -9,6 +9,8 @@ image_types:
     platforms:
       - !xref "library/platforms.yaml#x86_64_uefi"
       - !xref "library/platforms.yaml#aarch64_uefi"
+    image_config:
+      default_kernel_name: "kernel-core"
     package_sets:
       os:
         - !xref "library/packages.yaml#core"
