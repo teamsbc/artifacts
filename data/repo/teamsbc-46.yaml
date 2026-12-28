@@ -201,6 +201,7 @@ aarch64:
       -----END PGP PUBLIC KEY BLOCK-----
     check_gpg: true
   - name: teamsbc-rebuild
+    priority: 10
     baseurl: https://packages.teamsbc.net/main/aarch64/rebuild
     gpgkey: |
       -----BEGIN PGP PUBLIC KEY BLOCK-----
