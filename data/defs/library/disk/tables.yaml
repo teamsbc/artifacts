@@ -5,20 +5,6 @@ shared: &shared
   absolute_start_offset: true
 
 makalu: &makalu
-  x86_64:
-    <<: *shared
-    type: "gpt"
-    partitions:
-      - !xref "library/disk/partitions.yaml#esp"
-      - <<: !xref "library/disk/partitions.yaml#usr"
-        type: !xref "library/dps.yaml#usr_x86_64"
-        label: "usr-{{.Distro.ImageVersion}}"
-      - <<: !xref "library/disk/partitions.yaml#usr-empty"
-        type: !xref "library/dps.yaml#usr_x86_64"
-      - <<: !xref "library/disk/partitions.yaml#root"
-        size: "2 GiB"
-        type: !xref "library/dps.yaml#root_x86_64"
-
   aarch64:
     <<: *shared
     type: "gpt"
@@ -31,3 +17,22 @@ makalu: &makalu
         type: !xref "library/dps.yaml#usr_aarch64"
       - <<: !xref "library/disk/partitions.yaml#root"
         type: !xref "library/dps.yaml#root_aarch64"
+
+makalu-virt: &makalu-virt
+  <<: *makalu
+  x86_64:
+    <<: *shared
+    type: "gpt"
+    partitions:
+      - <<: !xref "library/disk/partitions.yaml#esp"
+        size: "256 MiB"
+      - <<: !xref "library/disk/partitions.yaml#usr"
+        size: "512 MiB"
+        type: !xref "library/dps.yaml#usr_x86_64"
+        label: "usr-{{.Distro.ImageVersion}}"
+      - <<: !xref "library/disk/partitions.yaml#usr-empty"
+        size: "512 MiB"
+        type: !xref "library/dps.yaml#usr_x86_64"
+      - <<: !xref "library/disk/partitions.yaml#root"
+        size: "2 GiB"
+        type: !xref "library/dps.yaml#root_x86_64"

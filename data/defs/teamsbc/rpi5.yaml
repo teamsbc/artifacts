@@ -13,10 +13,13 @@ image_types:
         - !xref "library/packages.yaml#core"
         - !xref "library/packages.yaml#hardware"
         - !xref "library/packages.yaml#makalu"
+        - include:
+            - "teamsbc-config-makalu-rpi5"
         - !xref "library/packages.yaml#wifi"
       uki:
         - !xref "library/packages.yaml#uki"
         - include:
+            - "teamsbc-config-makalu-rpi5"
             - "linux-firmware"
     uki_separate: true
     uki_install: "type2"

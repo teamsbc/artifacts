@@ -37,7 +37,6 @@ core: &core
 makalu: &makalu
   include:
     - "teamsbc-release-makalu"
-    - "teamsbc-config-makalu"
     # TODO, sd-pull is shipped in systemd-container
     - "systemd-container"
     # TODO, systemd-container doesn't require gnupg2 but sd-pull tries to execute
@@ -62,7 +61,6 @@ wifi: &wifi
 uki: &uki
   include:
     - "teamsbc-release-makalu"
-    - "teamsbc-config-makalu"
     - "binutils"
     - "dracut"
     - "dracut-config-generic"
