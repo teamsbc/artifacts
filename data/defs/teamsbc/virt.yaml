@@ -5,7 +5,6 @@ image_types:
     partition_table: !xref "library/disk/tables.yaml#makalu-virt"
     required_partition_sizes:
       "/": "2 GiB"
-      # The aarch64 table retains its larger slots.
       "/usr": "512 MiB"
     platforms:
       - !xref "library/platforms.yaml#x86_64_uefi"
