@@ -186,3 +186,9 @@ makalu: &makalu
     package_sets:
       - include:
           - "pv"
+  qemu:
+    <<: *common
+    package_sets:
+      - include:
+          - "qemu-kvm-core"
+          - "qemu-img"
